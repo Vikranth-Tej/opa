@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIGN IN // MONOCHROME</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <a href="/index.html" class="brand">
+      <span>MONOCHROME</span>
+      <span class="brand-badge">AUTH</span>
+    </a>
+    <div class="nav-actions">
+      <a href="/index.html" class="btn btn-ghost btn-sm">← Back to Store</a>
+    </div>
+  </header>
+
+  <!-- Login Card Section -->
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>SIGN IN</h2>
+        <p>Access your monochrome account and order history</p>
+      </div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email Address</label>
+          <input 
+            type="email" 
+            id="login-email" 
+            class="form-control" 
+            placeholder="e.g. admin@monochrome.com" 
+            required 
+            autocomplete="email"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <input 
+            type="password" 
+            id="login-password" 
+            class="form-control" 
+            placeholder="••••••••" 
+            required 
+            autocomplete="current-password"
+          >
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+          SIGN IN
+        </button>
+      </form>
+
+      <!-- One-Click Demo Credentials for Instant Testing -->
+      <div class="demo-credentials-box">
+        <h4>// QUICK DEMO ACCOUNTS</h4>
+        <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+          Click a button to populate pre-configured database credentials:
+        </p>
+        <div class="demo-btn-group">
+          <button 
+            type="button" 
+            class="btn btn-outline btn-sm" 
+            onclick="fillCredentials('admin@monochrome.com', 'admin123')">
+            [ADMIN ROLE]
+          </button>
+          <button 
+            type="button" 
+            class="btn btn-outline btn-sm" 
+            onclick="fillCredentials('user@monochrome.com', 'user123')">
+            [USER ROLE]
+          </button>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-secondary);">
+        Don't have an account? <a href="/signup.html" style="text-decoration: underline; font-weight: 600;">Create one here</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

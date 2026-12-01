@@ -1,0 +1,170 @@
+# HOW TO RUN — MONOCHROME STOREFRONT
+# Next.js 14 (frontend) + FastAPI (backend) + MySQL (opa_customer_db)
+
+=======================================================
+STEP 1 — CONFIGURE YOUR MYSQL PASSWORD
+=======================================================
+
+Open:  backend/.env
+Change line:  DB_PASSWORD=********
+To:           DB_PASSWORD=<your actual MySQL root password>
+
+If MySQL is not set up yet, the backend auto-falls back to
+a local SQLite database so you can still run everything.
+
+=======================================================
+STEP 2 — START THE FASTAPI BACKEND  (Terminal 1)
+=======================================================
+
+cd "c:\Users\SAI VIKRANTH TEJ\Desktop\OPA\backend"
+
+# In Git Bash:
+source venv/Scripts/activate
+
+# In PowerShell:
+# .\venv\Scripts\Activate.ps1
+
+# Install dependencies (first time only)
+pip install -r requirements.txt
+
+# Start server
+python main.py
+
+  → API base:   http://localhost:8000/api
+  → Swagger UI: http://localhost:8000/docs
+
+=======================================================
+STEP 3 — START THE NEXT.JS FRONTEND  (Terminal 2)
+=======================================================
+
+cd "c:\Users\SAI VIKRANTH TEJ\Desktop\OPA\frontend"
+
+# Install dependencies (first time only)
+npm install
+
+# Start dev server
+npm run dev
+
+  → Storefront:      http://localhost:3000
+  → Login:           http://localhost:3000/login
+  → Signup:          http://localhost:3000/signup
+  → Admin Console:   http://localhost:3000/admin
+
+=======================================================
+DEMO CREDENTIALS (pre-seeded automatically)
+=======================================================
+
+Role    | Email                      | Password
+--------|----------------------------|----------
+ADMIN   | admin@monochrome.com       | admin123
+USER    | user@monochrome.com        | user123
+
+The login page has [ADMIN] and [USER] quick-fill buttons.
+
+=======================================================
+HOW TO INTEGRATE OPA (Open Policy Agent)
+=======================================================
+
+Currently, authorization is handled by FastAPI's Python code:
+  if current_user.role != "admin": raise HTTPException(403)
+
+With OPA, authorization decision-making is decoupled into
+a dedicated Policy Decision Point (PDP) written in Rego.
+
+-------------------------------------------------------
+STEP 1: INSTALL OPA
+-------------------------------------------------------
+Download OPA for Windows:
+  winget install OpenPolicyAgent.OPA
+Or download the binary directly:
+  https://openpolicyagent.org/downloads/latest/opa_windows_amd64.exe
+(Rename it to opa.exe and place it in your PATH or backend folder)
+
+-------------------------------------------------------
+STEP 2: CREATE THE POLICY FILE (backend/policy.rego)
+-------------------------------------------------------
+A ready-to-use policy file is located at:
+  backend/policy.rego
+
+It defines rules in modern Rego:
+  - Public endpoints (/api/auth/login, /api/health) are open.
+  - Viewing products (GET /api/products) is allowed for everyone.
+  - Admins (role == "admin") have full access to everything.
+  - Users (role == "user") can place and view orders.
+  - Non-admins are blocked from /api/admin/* and product CRUD.
+
+-------------------------------------------------------
+STEP 3: START OPA SERVER (Terminal 3)
+-------------------------------------------------------
+Run OPA server with the policy file:
+
+cd "c:\Users\SAI VIKRANTH TEJ\Desktop\OPA\backend"
+opa run --server policy.rego
+
+OPA starts listening on:
+  http://localhost:8181
+
+-------------------------------------------------------
+STEP 4: QUERY OPA FROM FASTAPI
+-------------------------------------------------------
+In FastAPI, add a helper to query OPA before serving restricted endpoints:
+
+import requests
+
+def check_policy(user: dict, method: str, path: str) -> bool:
+    payload = {
+        "input": {
+            "user": user,
+            "method": method,
+            "path": path
+        }
+    }
+    try:
+        res = requests.post(
+            "http://localhost:8181/v1/data/store/authz/allow",
+            json=payload,
+            timeout=2
+        )
+        return res.json().get("result", False)
+    except Exception:
+        return False
+
+# Use as a FastAPI dependency:
+def opa_authorize(request: Request, current_user: User = Depends(get_current_user)):
+    user_data = {"id": current_user.id, "role": current_user.role}
+    allowed = check_policy(user_data, request.method, request.url.path)
+    if not allowed:
+        raise HTTPException(status_code=403, detail="Forbidden by OPA policy")
+
+-------------------------------------------------------
+STEP 5: TEST DIRECTLY VIA CURL / POWERSHELL
+-------------------------------------------------------
+Test an admin action with a non-admin user:
+
+curl -X POST http://localhost:8181/v1/data/store/authz/allow \
+  -H "Content-Type: application/json" \
+  -d '{
+    "input": {
+      "user": { "role": "user" },
+      "method": "DELETE",
+      "path": "/api/products/1"
+    }
+  }'
+
+Result:
+  {"result": false}  --> Denied!
+
+Test the same action with an admin:
+
+curl -X POST http://localhost:8181/v1/data/store/authz/allow \
+  -H "Content-Type: application/json" \
+  -d '{
+    "input": {
+      "user": { "role": "admin" },
+      "method": "DELETE",
+      "path": "/api/products/1"
+    }
+  }'
+
+Result:
+  {"result": true}   --> Allowed!

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CREATE ACCOUNT // MONOCHROME</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <a href="/index.html" class="brand">
+      <span>MONOCHROME</span>
+      <span class="brand-badge">REGISTER</span>
+    </a>
+    <div class="nav-actions">
+      <a href="/index.html" class="btn btn-ghost btn-sm">← Back to Store</a>
+    </div>
+  </header>
+
+  <!-- Signup Card Section -->
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>REGISTER</h2>
+        <p>Create a customer or administrator account</p>
+      </div>
+
+      <form id="signup-form">
+        <div class="form-group">
+          <label class="form-label" for="signup-name">Full Name</label>
+          <input 
+            type="text" 
+            id="signup-name" 
+            class="form-control" 
+            placeholder="e.g. John Doe" 
+            required 
+            autocomplete="name"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="signup-email">Email Address</label>
+          <input 
+            type="email" 
+            id="signup-email" 
+            class="form-control" 
+            placeholder="e.g. john@example.com" 
+            required 
+            autocomplete="email"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="signup-password">Password (Min. 6 chars)</label>
+          <input 
+            type="password" 
+            id="signup-password" 
+            class="form-control" 
+            placeholder="••••••••" 
+            required 
+            minlength="6"
+            autocomplete="new-password"
+          >
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="signup-role">Account Role (Access Level)</label>
+          <select id="signup-role" class="form-control">
+            <option value="user" selected>CUSTOMER (Browse &amp; Purchase)</option>
+            <option value="admin">ADMINISTRATOR (Inventory &amp; User Control)</option>
+          </select>
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem;">
+            Select 'ADMINISTRATOR' if you want direct access to the product management and user role control panel.
+          </p>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.75rem;">
+          CREATE ACCOUNT
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-secondary);">
+        Already have an account? <a href="/login.html" style="text-decoration: underline; font-weight: 600;">Sign in here</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

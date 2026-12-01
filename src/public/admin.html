@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADMIN CONSOLE // MONOCHROME</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <a href="/index.html" class="brand">
+      <span>MONOCHROME</span>
+      <span class="brand-badge">ADMIN CONTROL</span>
+    </a>
+
+    <div class="nav-actions">
+      <a href="/index.html" class="btn btn-ghost btn-sm">Storefront</a>
+      <div id="navbar-auth-section"></div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+    <div class="admin-header">
+      <div>
+        <h1 style="font-size: 2rem; text-transform: uppercase;">ADMINISTRATOR CONSOLE</h1>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">
+          Role-Based Access Control (RBAC), Inventory CRUD, and Order Management
+        </p>
+      </div>
+
+      <button id="open-add-product-btn" class="btn btn-primary">
+        + ADD NEW PRODUCT
+      </button>
+    </div>
+
+    <!-- Live System Stats Grid -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Revenue</div>
+        <div class="stat-value" id="stat-revenue">$0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Orders</div>
+        <div class="stat-value" id="stat-orders">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Catalog Products</div>
+        <div class="stat-value" id="stat-products">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Registered Accounts</div>
+        <div class="stat-value" id="stat-users">0</div>
+      </div>
+    </section>
+
+    <!-- Admin Tabs -->
+    <div class="admin-tabs">
+      <button class="tab-btn active" data-tab="tab-products">Products Inventory</button>
+      <button class="tab-btn" data-tab="tab-users">Users &amp; Roles</button>
+      <button class="tab-btn" data-tab="tab-orders">Customer Orders</button>
+    </div>
+
+    <!-- TAB 1: Products Inventory -->
+    <section id="tab-products" class="tab-content">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Product Details</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-products-table">
+            <tr><td colspan="6" style="text-align:center; padding: 2rem;">Loading inventory...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: Users & Roles -->
+    <section id="tab-users" class="tab-content" style="display: none;">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>User ID</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Current Role</th>
+              <th>Registered</th>
+              <th>Change Role (RBAC)</th>
+            </tr>
+          </thead>
+          <tbody id="admin-users-table">
+            <tr><td colspan="6" style="text-align:center; padding: 2rem;">Loading users...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: Orders -->
+    <section id="tab-orders" class="tab-content" style="display: none;">
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Total Amount</th>
+              <th>Status</th>
+              <th>Date &amp; Time</th>
+            </tr>
+          </thead>
+          <tbody id="admin-orders-table">
+            <tr><td colspan="5" style="text-align:center; padding: 2rem;">Loading orders...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Dialog: Add / Edit Product -->
+  <div class="modal-overlay" id="product-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title" style="font-size: 1.15rem; text-transform: uppercase;">PRODUCT DETAILS</h3>
+        <button id="close-modal-btn" class="btn btn-ghost btn-sm">[X]</button>
+      </div>
+
+      <form id="product-form">
+        <input type="hidden" id="product-id">
+
+        <div class="form-group">
+          <label class="form-label" for="p-name">Product Name</label>
+          <input type="text" id="p-name" class="form-control" placeholder="e.g. Matte Ceramic Mug" required>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label class="form-label" for="p-category">Category</label>
+            <input type="text" id="p-category" class="form-control" placeholder="Workspace, Audio, etc." required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="p-price">Price ($ USD)</label>
+            <input type="number" step="0.01" id="p-price" class="form-control" placeholder="45.00" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="p-stock">Inventory Stock</label>
+          <input type="number" id="p-stock" class="form-control" placeholder="50" value="50" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="p-image">Image URL</label>
+          <input type="url" id="p-image" class="form-control" placeholder="https://images.unsplash.com/..." required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="p-desc">Description</label>
+          <textarea id="p-desc" class="form-control" rows="3" placeholder="Minimalist details and material specifications..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+          SAVE PRODUCT
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
